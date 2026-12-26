@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as L from './logic.js';
+const one = () => L.add(L.fresh(), 'Taxes', 'Open the folder');
+test('excuses feed him, repeats feed him more', () => { let s = L.postpone(one(), 1, 'Too hot'); assert.equal(s.size, 39); s = L.postpone(s, 1, 'too hot'); assert.equal(s.size, 53); assert.equal(L.favourite(s).times, 2); });
+test('three delays mean the step is too big', () => { let s = one(); for (const e of 'abc') s = L.postpone(s, 1, e); assert.ok(L.stuck(s.tasks[0])); assert.ok(!L.stuck(L.shrink(s, 1, 'Find the folder').tasks[0])); });
+test('work shrinks him, and he never goes below zero or above the limit', () => { let s = L.finish(L.worked(one(), 5), 1); assert.deepEqual([s.size, s.done, s.tasks.length], [8, 1, 0]); assert.equal(L.worked(s, 60).size, 0); s = one(); for (let i = 0; i < 20; i++) s = L.postpone(s, 1, 'e' + i); assert.equal(s.size, 100); });
+test('empty input is refused, finishing twice counts once', () => { assert.throws(() => L.add(L.fresh(), '', 'x')); assert.throws(() => L.add(L.fresh(), 'x', ' ')); assert.throws(() => L.postpone(one(), 1, ' ')); assert.equal(L.finish(L.finish(one(), 1), 1).done, 1); });
